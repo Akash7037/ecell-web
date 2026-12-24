@@ -26,8 +26,11 @@ import {
   Wand2Icon,
   XIcon,
   LightbulbIcon,
+  ShieldCheckIcon,
+  FolderOpenIcon,
 } from 'lucide-react';
 import { EventSuggestionsManager } from './EventSuggestionsManager';
+import { ROLE_DEFINITIONS, getRoleDefinition, type RlAdminTabId } from '@/lib/roles';
 import { isEventConcluded } from '@/lib/eventUtils';
 import { slugify, estimateReadTime } from '@/lib/slugUtils';
 
@@ -55,55 +58,226 @@ interface AdminMember {
   role: string;
   avatarUrl?: string;
   portfolioUrl?: string;
+  tags?: string[];
+  pin?: string;
 }
 
 // ─── Admin Dashboard ─────────────────────────────────────
-type Tab = 'events' | 'suggestions' | 'blogs' | 'team' | 'subscribers' | 'settings';
+type Tab = RlAdminTabId;
 
-export function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<Tab>('events');
+export interface RlMemberSession {
+  id: string;
+  name: string;
+  role: string;
+  avatarUrl?: string;
+  tags: string[];
+}
 
-  const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
+interface AdminDashboardProps {
+  allowedTabs?: RlAdminTabId[];
+  memberSession?: RlMemberSession | null;
+  onLogout?: () => void;
+}
+
+export function AdminDashboard({ allowedTabs, memberSession, onLogout }: AdminDashboardProps = {}) {
+  const allTabs: { id: Tab; label: string; icon: React.ElementType }[] = [
     { id: 'events', label: 'Events', icon: CalendarIcon },
     { id: 'suggestions', label: 'Suggestions', icon: LightbulbIcon },
     { id: 'blogs', label: 'Blog Posts', icon: BookOpenIcon },
+    { id: 'content-verify', label: 'Content Verify', icon: ShieldCheckIcon },
+    { id: 'doc-verify', label: 'Doc Folders', icon: FolderOpenIcon },
     { id: 'team', label: 'Team', icon: UsersIcon },
     { id: 'subscribers', label: 'Subscribers', icon: MailIcon },
     { id: 'settings', label: 'Settings', icon: SettingsIcon },
   ];
 
+  // If allowedTabs is not provided (legacy /admin), show original 6 tabs
+  const visibleTabs = allowedTabs
+    ? allTabs.filter((t) => allowedTabs.includes(t.id))
+    : allTabs.filter((t) =>
+        ['events', 'suggestions', 'blogs', 'team', 'subscribers', 'settings'].includes(t.id)
+      );
+
+  const [activeTab, setActiveTab] = useState<Tab>(visibleTabs[0]?.id || 'events');
+  const [showPinModal, setShowPinModal] = useState(false);
+  const [currentPin, setCurrentPin] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [pinMsg, setPinMsg] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [savingPin, setSavingPin] = useState(false);
+
+  const handleChangePin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPinError('');
+    setPinMsg('');
+    setSavingPin(true);
+    try {
+      const res = await fetch('/api/rl-auth', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPin, newPin }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPinError(data.error || 'Failed to update password.');
+      } else {
+        setPinMsg('Password updated!');
+        setCurrentPin('');
+        setNewPin('');
+        setTimeout(() => {
+          setShowPinModal(false);
+          setPinMsg('');
+        }, 1200);
+      }
+    } catch {
+      setPinError('Network error.');
+    } finally {
+      setSavingPin(false);
+    }
+  };
+
+  useEffect(() => {
+    if (visibleTabs.length > 0 && !visibleTabs.some((t) => t.id === activeTab)) {
+      setActiveTab(visibleTabs[0].id);
+    }
+  }, [allowedTabs]);
+
   return (
     <div className="min-h-screen bg-paper">
       {/* Header */}
       <header className="border-b border-paper-muted bg-paper sticky top-0 z-10">
-        <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
+        <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between gap-4">
           <div>
             <p className="font-mono text-[10px] tracking-widest uppercase text-ink-light">
               E-Cell VSBCETC
             </p>
-            <h1 className="font-headline text-lg font-bold text-ink">Admin Panel</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-headline text-lg font-bold text-ink">
+                {memberSession ? `${memberSession.name}` : 'Admin Panel'}
+              </h1>
+              {memberSession && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {memberSession.tags.map((tag) => {
+                    const def = getRoleDefinition(tag);
+                    return (
+                      <span
+                        key={tag}
+                        className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                          def?.badgeClass || 'bg-paper-light text-ink-muted border-paper-muted'
+                        }`}
+                      >
+                        {def?.shortLabel || tag}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
-          <button
-            onClick={() => {
-              sessionStorage.removeItem('ecell_admin_auth');
-              window.location.reload();
-            }}
-            className="text-xs text-ink-light hover:text-ink transition-colors font-mono"
-          >
-            Sign out
-          </button>
+          <div className="flex items-center gap-4 shrink-0">
+            {memberSession && (
+              <button
+                onClick={() => {
+                  setPinError('');
+                  setPinMsg('');
+                  setShowPinModal(true);
+                }}
+                className="text-xs text-ink-muted hover:text-ink transition-colors font-mono"
+              >
+                Change Password
+              </button>
+            )}
+            <button
+              onClick={() => {
+                if (onLogout) {
+                  onLogout();
+                } else {
+                  sessionStorage.removeItem('ecell_admin_auth');
+                  window.location.reload();
+                }
+              }}
+              className="text-xs text-ink-light hover:text-ink transition-colors font-mono"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       </header>
 
+      {/* Change Password Modal for /rl-admin */}
+      {showPinModal && memberSession && (
+        <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-paper border border-paper-muted rounded-sm max-w-sm w-full p-6 shadow-lg">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-headline text-base font-bold text-ink">Change Portal Password</h2>
+              <button
+                onClick={() => setShowPinModal(false)}
+                className="text-ink-light hover:text-ink"
+                aria-label="Close"
+              >
+                <XIcon size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleChangePin} className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-ink-muted mb-1">
+                  Current Password / PIN
+                </label>
+                <input
+                  type="password"
+                  value={currentPin}
+                  onChange={(e) => setCurrentPin(e.target.value)}
+                  placeholder="Default: ecell@2026"
+                  required
+                  className="w-full border border-paper-muted bg-paper rounded-sm px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-ink-muted mb-1">
+                  New Password / PIN
+                </label>
+                <input
+                  type="password"
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value)}
+                  placeholder="Min 4 characters"
+                  required
+                  minLength={4}
+                  className="w-full border border-paper-muted bg-paper rounded-sm px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
+                />
+              </div>
+              {pinError && <p className="text-xs text-vermilion">{pinError}</p>}
+              {pinMsg && <p className="text-xs text-emerald-600 font-mono">{pinMsg}</p>}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPinModal(false)}
+                  className="text-xs text-ink-muted hover:text-ink px-3 py-1.5 border border-paper-muted rounded-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingPin}
+                  className="bg-ink text-paper-DEFAULT text-xs font-semibold px-4 py-1.5 rounded-sm hover:bg-ink/80 disabled:opacity-50"
+                >
+                  {savingPin ? 'Saving...' : 'Update Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Tabs */}
-      <div className="border-b border-paper-muted bg-paper">
+      <div className="border-b border-paper-muted bg-paper overflow-x-auto">
         <div className="mx-auto max-w-5xl px-6">
           <nav className="flex gap-6" aria-label="Admin tabs">
-            {tabs.map(({ id, label, icon: Icon }) => (
+            {visibleTabs.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-2 py-3 text-sm font-medium border-b-2 transition-colors duration-150 -mb-px focus:outline-none ${
+                className={`flex items-center gap-2 py-3 text-sm font-medium border-b-2 transition-colors duration-150 -mb-px whitespace-nowrap focus:outline-none ${
                   activeTab === id
                     ? 'border-vermilion text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'
@@ -119,12 +293,42 @@ export function AdminDashboard() {
 
       {/* Content */}
       <div className="mx-auto max-w-5xl px-6 py-10">
-        {activeTab === 'events' && <EventsManager />}
-        {activeTab === 'suggestions' && <EventSuggestionsManager />}
-        {activeTab === 'blogs' && <BlogsManager />}
-        {activeTab === 'team' && <TeamManager />}
-        {activeTab === 'subscribers' && <SubscribersManager />}
-        {activeTab === 'settings' && <SiteSettings />}
+        {visibleTabs.length === 0 ? (
+          <div className="py-16 text-center border border-dashed border-paper-muted rounded-lg bg-paper-light/40">
+            <ShieldCheckIcon className="mx-auto h-8 w-8 text-ink-light mb-3" />
+            <p className="font-headline text-lg font-bold text-ink mb-1">No Role Tags Assigned</p>
+            <p className="text-xs text-ink-muted max-w-md mx-auto">
+              Your account does not have any role tags assigned yet. Ask a Super Admin to assign your role tags in Team Management.
+            </p>
+          </div>
+        ) : (
+          <>
+            {activeTab === 'events' && <EventsManager />}
+            {activeTab === 'suggestions' && <EventSuggestionsManager />}
+            {activeTab === 'blogs' && <BlogsManager />}
+            {activeTab === 'content-verify' && (
+              <div className="py-14 text-center border border-dashed border-paper-muted rounded-lg bg-paper-light/40">
+                <ShieldCheckIcon className="mx-auto h-8 w-8 text-amber-600 mb-3" />
+                <h2 className="font-headline text-lg font-bold text-ink mb-1">Content Verification Portal</h2>
+                <p className="text-xs text-ink-muted max-w-md mx-auto">
+                  Content Verifier portal is active for your role. Blog and event approval queues will appear here.
+                </p>
+              </div>
+            )}
+            {activeTab === 'doc-verify' && (
+              <div className="py-14 text-center border border-dashed border-paper-muted rounded-lg bg-paper-light/40">
+                <FolderOpenIcon className="mx-auto h-8 w-8 text-teal-600 mb-3" />
+                <h2 className="font-headline text-lg font-bold text-ink mb-1">Event Document Folders</h2>
+                <p className="text-xs text-ink-muted max-w-md mx-auto">
+                  Document Verifier portal is active for your role. Per-event document folders (bills, attendance CSVs, photos) will appear here.
+                </p>
+              </div>
+            )}
+            {activeTab === 'team' && <TeamManager />}
+            {activeTab === 'subscribers' && <SubscribersManager />}
+            {activeTab === 'settings' && <SiteSettings />}
+          </>
+        )}
       </div>
     </div>
   );
@@ -808,7 +1012,7 @@ function TeamManager() {
   const [adding, setAdding] = useState(false);
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
-  const empty: Omit<AdminMember, 'id'> = { name: '', role: '', avatarUrl: '', portfolioUrl: '' };
+  const empty: Omit<AdminMember, 'id'> = { name: '', role: '', avatarUrl: '', portfolioUrl: '', tags: [], pin: '' };
   const [form, setForm] = useState(empty);
 
   useEffect(() => {
@@ -836,7 +1040,7 @@ function TeamManager() {
   };
 
   const openAdd = () => { setForm(empty); setAdding(true); setEditing(null); };
-  const openEdit = (m: AdminMember) => { setForm(m); setEditing(m); setAdding(false); };
+  const openEdit = (m: AdminMember) => { setForm({ ...m, tags: m.tags || [], pin: '' }); setEditing(m); setAdding(false); };
   const close = () => { setAdding(false); setEditing(null); };
 
   const persistOrder = async (orderedList: AdminMember[]) => {
@@ -1002,6 +1206,51 @@ function TeamManager() {
             />
             <div className="sm:col-span-2">
               <AdminInput label="Portfolio / LinkedIn URL (optional)" value={form.portfolioUrl ?? ''} onChange={(v) => setForm((f) => ({ ...f, portfolioUrl: v }))} placeholder="https://..." />
+            </div>
+
+            {/* Abstract Role Tags (Admin-only, hidden from public) */}
+            <div className="sm:col-span-2 pt-2 border-t border-paper-muted/60">
+              <label className="block text-xs font-semibold text-ink mb-1">
+                Role Tags <span className="font-normal text-ink-muted">(Admin-only · Controls /rl-admin portal access, hidden from public)</span>
+              </label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {ROLE_DEFINITIONS.map((roleDef) => {
+                  const active = (form.tags || []).includes(roleDef.id);
+                  return (
+                    <button
+                      key={roleDef.id}
+                      type="button"
+                      onClick={() => {
+                        setForm((f) => {
+                          const current = f.tags || [];
+                          const next = current.includes(roleDef.id)
+                            ? current.filter((t) => t !== roleDef.id)
+                            : [...current, roleDef.id];
+                          return { ...f, tags: next };
+                        });
+                      }}
+                      title={roleDef.description}
+                      className={`px-3 py-1.5 rounded-full text-xs font-mono border transition-all ${
+                        active
+                          ? 'bg-ink text-paper border-ink font-semibold shadow-2xs'
+                          : 'bg-paper text-ink-muted border-paper-muted hover:border-ink/40 hover:text-ink'
+                      }`}
+                    >
+                      {active ? '✓ ' : '+ '}
+                      {roleDef.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="sm:col-span-2">
+              <AdminInput
+                label="Portal Login PIN / Password (optional)"
+                value={form.pin ?? ''}
+                onChange={(v) => setForm((f) => ({ ...f, pin: v }))}
+                placeholder="Leave blank to keep existing (default: ecell@2026)"
+              />
             </div>
           </div>
           <div className="flex gap-3 mt-5">

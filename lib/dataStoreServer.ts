@@ -27,6 +27,8 @@ export interface StoredMember {
   avatarUrl?: string;
   portfolioUrl?: string;
   sortOrder?: number;
+  tags?: string[];
+  pin?: string;
 }
 
 export interface StoredBlogPost {
@@ -459,7 +461,57 @@ export async function reorderStoredEvents(orderedIds: string[]): Promise<boolean
 }
 
 // ─── Members Store ─────────────────────────────────────────────────────────────
+const memberRolesFilePath = path.join(process.cwd(), 'data', 'member-roles.json');
+
+interface MemberRoleRecord {
+  tags: string[];
+  pin?: string;
+}
+
+function getMemberRolesMap(): Record<string, MemberRoleRecord> {
+  return readJsonFile<Record<string, MemberRoleRecord>>(memberRolesFilePath, {});
+}
+
+function saveMemberRoleRecord(memberId: string, tags?: string[], pin?: string) {
+  const map = getMemberRolesMap();
+  const existing = map[memberId] || { tags: [] };
+  map[memberId] = {
+    tags: Array.isArray(tags) ? tags : existing.tags,
+    pin: pin !== undefined ? pin : existing.pin,
+  };
+  writeJsonFile(memberRolesFilePath, map);
+}
+
+export async function verifyMemberCredentials(memberId: string, pin: string): Promise<StoredMember | null> {
+  const members = await getStoredMembers();
+  const member = members.find((m) => m.id === memberId);
+  if (!member) return null;
+
+  const rolesMap = getMemberRolesMap();
+  const record = rolesMap[memberId];
+  const expectedPin = record?.pin || 'ecell@2026';
+
+  if (pin.trim() !== expectedPin) {
+    return null;
+  }
+
+  return {
+    ...member,
+    tags: record?.tags || member.tags || [],
+  };
+}
+
+export async function updateMemberPin(memberId: string, currentPin: string, newPin: string): Promise<boolean> {
+  const verified = await verifyMemberCredentials(memberId, currentPin);
+  if (!verified) return false;
+
+  saveMemberRoleRecord(memberId, undefined, newPin.trim());
+  return true;
+}
+
 export async function getStoredMembers(): Promise<StoredMember[]> {
+  const rolesMap = getMemberRolesMap();
+
   if (supabase) {
     try {
       const { data, error } = await supabase
@@ -475,6 +527,7 @@ export async function getStoredMembers(): Promise<StoredMember[]> {
           avatarUrl: d.avatar_url || d.avatarUrl || '',
           portfolioUrl: d.portfolio_url || d.portfolioUrl || '',
           sortOrder: d.sort_order ?? 0,
+          tags: rolesMap[d.id]?.tags || (Array.isArray(d.tags) ? d.tags : []),
         }));
       }
     } catch (err) {
@@ -485,10 +538,18 @@ export async function getStoredMembers(): Promise<StoredMember[]> {
   // File fallback
   if (!fs.existsSync(membersFilePath)) {
     writeJsonFile(membersFilePath, defaultMembers);
-    return defaultMembers;
+    return defaultMembers.map((m) => ({
+      ...m,
+      tags: rolesMap[m.id]?.tags || m.tags || [],
+    }));
   }
   const fileMembers = readJsonFile<StoredMember[]>(membersFilePath, defaultMembers);
-  return [...fileMembers].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  return [...fileMembers]
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+    .map((m) => ({
+      ...m,
+      tags: rolesMap[m.id]?.tags || m.tags || [],
+    }));
 }
 
 export async function saveStoredMember(member: StoredMember): Promise<StoredMember> {
@@ -553,6 +614,11 @@ export async function saveStoredMember(member: StoredMember): Promise<StoredMemb
     writeJsonFile(membersFilePath, updated);
   } catch (err) {
     console.warn('File store member save error:', err);
+  }
+
+  // Persist abstract role tags & login PIN
+  if (member.tags !== undefined || member.pin !== undefined) {
+    saveMemberRoleRecord(member.id, member.tags, member.pin);
   }
 
   return { ...member, sortOrder: nextSortOrder };

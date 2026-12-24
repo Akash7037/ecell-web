@@ -1,0 +1,14 @@
+[2026-12-24] Role Tags System & Dynamic /rl-admin Portal (Step 1)
+- Created `lib/roles.ts`: Defined the 6 official role tags (`super_admin`, `content_verifier`, `document_verifier`, `blog_creator`, `event_manager`, `people_representative`) and tab mapping (`getAllowedTabsForRoles`).
+- Updated `lib/dataStoreServer.ts`: Added `tags` and `pin` support to `StoredMember` via `data/member-roles.json` (keeping `tags` abstract and hidden from public `/team`), plus `verifyMemberCredentials()` for member login.
+- Updated `app/api/members/route.ts`: Accepted `tags` and `pin` when saving members.
+- Created `app/api/rl-auth/route.ts`: Session cookie auth (`GET`, `POST`, `DELETE`) for `/rl-admin` using existing member names from the database.
+- Updated `components/admin/AdminDashboard.tsx`:
+  - Added multi-select Role Tags & Portal Login PIN fields in `TeamManager`.
+  - Added optional `allowedTabs`, `memberSession`, and `onLogout` props so `/admin` remains unchanged while `/rl-admin` dynamically renders only the tabs matching the logged-in member's role tags.
+- Created `app/rl-admin/login/page.tsx` and `app/rl-admin/page.tsx`: Dynamic role-based member login and portal.
+
+[2026-12-24] Temporary Password & Self-Service Password Change
+- All members default to temporary password `ecell@2026` until customized.
+- Updated `lib/dataStoreServer.ts` (`updateMemberPin`) and `app/api/rl-auth/route.ts` (`PATCH`) so logged-in members can change their own portal password.
+- Updated `components/admin/AdminDashboard.tsx`: Added "Change Password" modal in the `/rl-admin` header.

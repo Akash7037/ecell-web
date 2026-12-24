@@ -32,6 +32,8 @@ export async function POST(request: NextRequest) {
       avatarUrl: body.avatarUrl?.trim() || undefined,
       portfolioUrl: body.portfolioUrl?.trim() || undefined,
       sortOrder: typeof body.sortOrder === 'number' ? body.sortOrder : undefined,
+      tags: Array.isArray(body.tags) ? body.tags : undefined,
+      pin: typeof body.pin === 'string' && body.pin.trim() ? body.pin.trim() : undefined,
     };
 
     const saved = await saveStoredMember(member);

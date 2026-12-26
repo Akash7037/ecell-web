@@ -259,7 +259,7 @@ export function AdminDashboard({ allowedTabs, memberSession, onLogout }: AdminDa
                 <button
                   type="submit"
                   disabled={savingPin}
-                  className="bg-ink text-paper-DEFAULT text-xs font-semibold px-4 py-1.5 rounded-sm hover:bg-ink/80 disabled:opacity-50"
+                  className="bg-ink text-paper text-xs font-semibold px-4 py-1.5 rounded-sm hover:bg-ink/80 disabled:opacity-50"
                 >
                   {savingPin ? 'Saving...' : 'Update Password'}
                 </button>
@@ -617,7 +617,7 @@ function EventsManager() {
           )}
           <button
             onClick={openAdd}
-            className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors"
+            className="flex items-center gap-2 bg-ink text-paper text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors"
           >
             <PlusIcon size={12} /> Add Event
           </button>
@@ -775,7 +775,7 @@ function EventsManager() {
             <button
               onClick={save}
               disabled={saving}
-              className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-5 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 bg-ink text-paper text-xs font-semibold px-5 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
             >
               {saving && <Loader2Icon size={12} className="animate-spin" />}
               {saving ? 'Saving...' : 'Save'}
@@ -794,7 +794,7 @@ function EventsManager() {
             onClick={() => setEventFilter('all')}
             className={`px-3 py-1 rounded-sm text-xs font-mono transition-colors ${
               eventFilter === 'all'
-                ? 'bg-ink text-paper-DEFAULT font-semibold'
+                ? 'bg-ink text-paper font-semibold'
                 : 'text-ink-muted hover:text-ink bg-paper-dim border border-paper-muted'
             }`}
           >
@@ -1175,7 +1175,7 @@ function TeamManager() {
           )}
           <button
             onClick={openAdd}
-            className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors"
+            className="flex items-center gap-2 bg-ink text-paper text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors"
           >
             <PlusIcon size={12} /> Add Member
           </button>
@@ -1278,7 +1278,7 @@ function TeamManager() {
               <button
                 onClick={save}
                 disabled={saving}
-                className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-5 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 bg-ink text-paper text-xs font-semibold px-5 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
               >
                 {saving && <Loader2Icon size={12} className="animate-spin" />}
                 {saving ? 'Saving...' : 'Save Changes'}
@@ -1571,7 +1571,7 @@ function SubscribersManager() {
             <button
               type="submit"
               disabled={savingSender}
-              className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 bg-ink text-paper text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
             >
               {savingSender ? <Loader2Icon size={12} className="animate-spin" /> : null}
               {savingSender ? 'Saving...' : 'Save Sender Email'}
@@ -1596,7 +1596,7 @@ function SubscribersManager() {
             <button
               type="submit"
               disabled={testing}
-              className="flex items-center gap-1.5 bg-ink text-paper-DEFAULT text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50 shrink-0"
+              className="flex items-center gap-1.5 bg-ink text-paper text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50 shrink-0"
             >
               {testing ? <Loader2Icon size={12} className="animate-spin" /> : <SendIcon size={12} />}
               {testing ? 'Sending...' : 'Send Test to Inbox'}
@@ -1820,7 +1820,7 @@ function SiteSettings() {
             <button
               type="submit"
               disabled={savingMotto}
-              className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 bg-ink text-paper text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
             >
               {savingMotto ? <Loader2Icon size={12} className="animate-spin" /> : null}
               {savingMotto ? 'Saving...' : 'Save Motto & Quote'}
@@ -2038,7 +2038,7 @@ function ImageUploadField({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-2 px-3 py-1.5 bg-ink text-paper-DEFAULT text-xs font-semibold rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-3 py-1.5 bg-ink text-paper text-xs font-semibold rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
             >
               {uploading ? <Loader2Icon size={12} className="animate-spin" /> : <UploadIcon size={12} />}
               {uploading ? 'Processing Image...' : 'Upload Photo File'}
@@ -2417,7 +2417,7 @@ function BlogsManager() {
           )}
           <button
             onClick={openAdd}
-            className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors"
+            className="flex items-center gap-2 bg-ink text-paper text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors"
           >
             <PlusIcon size={12} /> New Blog Post
           </button>
@@ -2790,7 +2790,7 @@ function BlogsManager() {
                       onClick={() => setEditorMode('html')}
                       className={`flex items-center gap-1 px-2.5 py-1 rounded transition-colors ${
                         editorMode === 'html'
-                          ? 'bg-ink text-paper-DEFAULT font-semibold'
+                          ? 'bg-ink text-paper font-semibold'
                           : 'text-ink-muted hover:text-ink'
                       }`}
                     >
@@ -2802,7 +2802,7 @@ function BlogsManager() {
                       onClick={() => setEditorMode('preview')}
                       className={`flex items-center gap-1 px-2.5 py-1 rounded transition-colors ${
                         editorMode === 'preview'
-                          ? 'bg-ink text-paper-DEFAULT font-semibold'
+                          ? 'bg-ink text-paper font-semibold'
                           : 'text-ink-muted hover:text-ink'
                       }`}
                     >

@@ -905,7 +905,7 @@ export function BloggerDashboard({ role }: BloggerDashboardProps) {
                         onClick={() => setEditorMode('html')}
                         className={`flex items-center gap-1 px-2.5 py-1 rounded transition-colors ${
                           editorMode === 'html'
-                            ? 'bg-ink text-paper-DEFAULT font-semibold'
+                            ? 'bg-ink text-paper font-semibold'
                             : 'text-ink-muted hover:text-ink'
                         }`}
                       >
@@ -917,7 +917,7 @@ export function BloggerDashboard({ role }: BloggerDashboardProps) {
                         onClick={() => setEditorMode('preview')}
                         className={`flex items-center gap-1 px-2.5 py-1 rounded transition-colors ${
                           editorMode === 'preview'
-                            ? 'bg-ink text-paper-DEFAULT font-semibold'
+                            ? 'bg-ink text-paper font-semibold'
                             : 'text-ink-muted hover:text-ink'
                         }`}
                       >

@@ -17,3 +17,6 @@
 - Updated `lib/dataStoreServer.ts`: `getMemberRolesMap()` and `saveMemberRoleRecord()` now persist `member_roles` directly in the Supabase `site_settings` table (`key = 'member_roles'`) with local JSON fallback, so assigned role tags and custom PINs survive page refreshes and deployments.
 - Updated `app/api/members/route.ts` and `app/api/rl-auth/route.ts`: Added `export const dynamic = 'force-dynamic'` to prevent stale caching.
 - Updated `components/admin/AdminDashboard.tsx`: Converted the Add/Edit Member panel in `TeamManager` into a centered popup modal (no manual scrolling needed) and displayed assigned role tag badges next to each member in the list.
+
+[2026-12-26] Fix Invisible Button Text on Dark Buttons
+- Replaced invalid Tailwind class `text-paper-DEFAULT` with `text-paper` across `components/admin/AdminDashboard.tsx`, `components/admin/AdminGate.tsx`, `components/blogger/BloggerDashboard.tsx`, and `app/rl-admin/login/page.tsx` so all dark (`bg-ink`) buttons display crisp light (`#FAF9F6`) text.

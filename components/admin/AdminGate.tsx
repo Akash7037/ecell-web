@@ -78,7 +78,7 @@ export function AdminGate({ children }: AdminGateProps) {
 
           <button
             type="submit"
-            className="w-full bg-ink text-paper-DEFAULT py-3 text-sm font-semibold rounded-sm hover:bg-ink/80 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
+            className="w-full bg-ink text-paper py-3 text-sm font-semibold rounded-sm hover:bg-ink/80 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
           >
             Enter
           </button>

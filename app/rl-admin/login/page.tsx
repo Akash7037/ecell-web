@@ -137,7 +137,7 @@ export default function RlAdminLoginPage() {
           <button
             type="submit"
             disabled={submitting || loadingMembers || !selectedMemberId}
-            className="w-full bg-ink text-paper-DEFAULT text-sm font-semibold py-2.5 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full bg-ink text-paper text-sm font-semibold py-2.5 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {submitting && <Loader2Icon size={14} className="animate-spin" />}
             {submitting ? 'Signing in...' : 'Sign in to Portal'}

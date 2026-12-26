@@ -462,24 +462,60 @@ export async function reorderStoredEvents(orderedIds: string[]): Promise<boolean
 
 // ─── Members Store ─────────────────────────────────────────────────────────────
 const memberRolesFilePath = path.join(process.cwd(), 'data', 'member-roles.json');
+const MEMBER_ROLES_SETTINGS_KEY = 'member_roles';
 
 interface MemberRoleRecord {
   tags: string[];
   pin?: string;
 }
 
-function getMemberRolesMap(): Record<string, MemberRoleRecord> {
+async function getMemberRolesMap(): Promise<Record<string, MemberRoleRecord>> {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('value')
+        .eq('key', MEMBER_ROLES_SETTINGS_KEY)
+        .maybeSingle();
+
+      if (!error && data?.value && typeof data.value === 'object') {
+        return data.value as Record<string, MemberRoleRecord>;
+      }
+    } catch (err) {
+      console.warn('Supabase getMemberRolesMap error, using file fallback:', err);
+    }
+  }
   return readJsonFile<Record<string, MemberRoleRecord>>(memberRolesFilePath, {});
 }
 
-function saveMemberRoleRecord(memberId: string, tags?: string[], pin?: string) {
-  const map = getMemberRolesMap();
+async function saveMemberRoleRecord(memberId: string, tags?: string[], pin?: string) {
+  const map = await getMemberRolesMap();
   const existing = map[memberId] || { tags: [] };
   map[memberId] = {
     tags: Array.isArray(tags) ? tags : existing.tags,
     pin: pin !== undefined ? pin : existing.pin,
   };
-  writeJsonFile(memberRolesFilePath, map);
+
+  if (supabase) {
+    try {
+      const { error } = await supabase.from('site_settings').upsert({
+        key: MEMBER_ROLES_SETTINGS_KEY,
+        value: map,
+        updated_at: new Date().toISOString(),
+      });
+      if (error) {
+        console.error('Supabase saveMemberRoleRecord error:', error);
+      }
+    } catch (err) {
+      console.warn('Supabase saveMemberRoleRecord exception:', err);
+    }
+  }
+
+  try {
+    writeJsonFile(memberRolesFilePath, map);
+  } catch (err) {
+    console.warn('File store memberRoles save error:', err);
+  }
 }
 
 export async function verifyMemberCredentials(memberId: string, pin: string): Promise<StoredMember | null> {
@@ -487,7 +523,7 @@ export async function verifyMemberCredentials(memberId: string, pin: string): Pr
   const member = members.find((m) => m.id === memberId);
   if (!member) return null;
 
-  const rolesMap = getMemberRolesMap();
+  const rolesMap = await getMemberRolesMap();
   const record = rolesMap[memberId];
   const expectedPin = record?.pin || 'ecell@2026';
 
@@ -505,12 +541,12 @@ export async function updateMemberPin(memberId: string, currentPin: string, newP
   const verified = await verifyMemberCredentials(memberId, currentPin);
   if (!verified) return false;
 
-  saveMemberRoleRecord(memberId, undefined, newPin.trim());
+  await saveMemberRoleRecord(memberId, undefined, newPin.trim());
   return true;
 }
 
 export async function getStoredMembers(): Promise<StoredMember[]> {
-  const rolesMap = getMemberRolesMap();
+  const rolesMap = await getMemberRolesMap();
 
   if (supabase) {
     try {
@@ -616,9 +652,9 @@ export async function saveStoredMember(member: StoredMember): Promise<StoredMemb
     console.warn('File store member save error:', err);
   }
 
-  // Persist abstract role tags & login PIN
+  // Persist abstract role tags & login PIN in database
   if (member.tags !== undefined || member.pin !== undefined) {
-    saveMemberRoleRecord(member.id, member.tags, member.pin);
+    await saveMemberRoleRecord(member.id, member.tags, member.pin);
   }
 
   return { ...member, sortOrder: nextSortOrder };

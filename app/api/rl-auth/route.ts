@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStoredMembers, verifyMemberCredentials, updateMemberPin } from '@/lib/dataStoreServer';
 
+export const dynamic = 'force-dynamic';
+
 const COOKIE_NAME = 'ecell_rl_session';
 
 export async function GET(request: NextRequest) {

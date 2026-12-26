@@ -12,3 +12,8 @@
 - All members default to temporary password `ecell@2026` until customized.
 - Updated `lib/dataStoreServer.ts` (`updateMemberPin`) and `app/api/rl-auth/route.ts` (`PATCH`) so logged-in members can change their own portal password.
 - Updated `components/admin/AdminDashboard.tsx`: Added "Change Password" modal in the `/rl-admin` header.
+
+[2026-12-26] Fix Role Tags DB Persistence & Member Edit Popup Modal
+- Updated `lib/dataStoreServer.ts`: `getMemberRolesMap()` and `saveMemberRoleRecord()` now persist `member_roles` directly in the Supabase `site_settings` table (`key = 'member_roles'`) with local JSON fallback, so assigned role tags and custom PINs survive page refreshes and deployments.
+- Updated `app/api/members/route.ts` and `app/api/rl-auth/route.ts`: Added `export const dynamic = 'force-dynamic'` to prevent stale caching.
+- Updated `components/admin/AdminDashboard.tsx`: Converted the Add/Edit Member panel in `TeamManager` into a centered popup modal (no manual scrolling needed) and displayed assigned role tag badges next to each member in the list.

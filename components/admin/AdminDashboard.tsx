@@ -1193,78 +1193,97 @@ function TeamManager() {
       </div>
 
       {(adding || editing) && (
-        <div className="mb-8 border border-paper-muted rounded-sm p-6 bg-paper-dim">
-          <h3 className="font-semibold text-sm text-ink mb-4">
-            {adding ? 'New Member' : 'Edit Member'}
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <AdminInput label="Full Name *" value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} />
-            <AdminInput label="Role / Title *" value={form.role} onChange={(v) => setForm((f) => ({ ...f, role: v }))} />
-            <ImageUploadField
-              value={form.avatarUrl ?? ''}
-              onChange={(v) => setForm((f) => ({ ...f, avatarUrl: v }))}
-            />
-            <div className="sm:col-span-2">
-              <AdminInput label="Portfolio / LinkedIn URL (optional)" value={form.portfolioUrl ?? ''} onChange={(v) => setForm((f) => ({ ...f, portfolioUrl: v }))} placeholder="https://..." />
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) close();
+          }}
+        >
+          <div className="bg-paper border border-paper-muted rounded-sm max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-paper-muted">
+              <h3 className="font-headline text-base font-bold text-ink">
+                {adding ? 'New Member' : `Edit Member — ${editing?.name}`}
+              </h3>
+              <button
+                type="button"
+                onClick={close}
+                className="p-1 text-ink-light hover:text-ink transition-colors"
+                aria-label="Close modal"
+              >
+                <XIcon size={16} />
+              </button>
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <AdminInput label="Full Name *" value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} />
+              <AdminInput label="Role / Title *" value={form.role} onChange={(v) => setForm((f) => ({ ...f, role: v }))} />
+              <div className="sm:col-span-2">
+                <ImageUploadField
+                  value={form.avatarUrl ?? ''}
+                  onChange={(v) => setForm((f) => ({ ...f, avatarUrl: v }))}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <AdminInput label="Portfolio / LinkedIn URL (optional)" value={form.portfolioUrl ?? ''} onChange={(v) => setForm((f) => ({ ...f, portfolioUrl: v }))} placeholder="https://..." />
+              </div>
 
-            {/* Abstract Role Tags (Admin-only, hidden from public) */}
-            <div className="sm:col-span-2 pt-2 border-t border-paper-muted/60">
-              <label className="block text-xs font-semibold text-ink mb-1">
-                Role Tags <span className="font-normal text-ink-muted">(Admin-only · Controls /rl-admin portal access, hidden from public)</span>
-              </label>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {ROLE_DEFINITIONS.map((roleDef) => {
-                  const active = (form.tags || []).includes(roleDef.id);
-                  return (
-                    <button
-                      key={roleDef.id}
-                      type="button"
-                      onClick={() => {
-                        setForm((f) => {
-                          const current = f.tags || [];
-                          const next = current.includes(roleDef.id)
-                            ? current.filter((t) => t !== roleDef.id)
-                            : [...current, roleDef.id];
-                          return { ...f, tags: next };
-                        });
-                      }}
-                      title={roleDef.description}
-                      className={`px-3 py-1.5 rounded-full text-xs font-mono border transition-all ${
-                        active
-                          ? 'bg-ink text-paper border-ink font-semibold shadow-2xs'
-                          : 'bg-paper text-ink-muted border-paper-muted hover:border-ink/40 hover:text-ink'
-                      }`}
-                    >
-                      {active ? '✓ ' : '+ '}
-                      {roleDef.label}
-                    </button>
-                  );
-                })}
+              {/* Abstract Role Tags (Admin-only, hidden from public) */}
+              <div className="sm:col-span-2 pt-3 border-t border-paper-muted/60">
+                <label className="block text-xs font-semibold text-ink mb-1">
+                  Role Tags <span className="font-normal text-ink-muted">(Admin-only · Controls /rl-admin portal access, hidden from public)</span>
+                </label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {ROLE_DEFINITIONS.map((roleDef) => {
+                    const active = (form.tags || []).includes(roleDef.id);
+                    return (
+                      <button
+                        key={roleDef.id}
+                        type="button"
+                        onClick={() => {
+                          setForm((f) => {
+                            const current = f.tags || [];
+                            const next = current.includes(roleDef.id)
+                              ? current.filter((t) => t !== roleDef.id)
+                              : [...current, roleDef.id];
+                            return { ...f, tags: next };
+                          });
+                        }}
+                        title={roleDef.description}
+                        className={`px-3 py-1.5 rounded-full text-xs font-mono border transition-all ${
+                          active
+                            ? 'bg-ink text-paper border-ink font-semibold shadow-2xs'
+                            : 'bg-paper text-ink-muted border-paper-muted hover:border-ink/40 hover:text-ink'
+                        }`}
+                      >
+                        {active ? '✓ ' : '+ '}
+                        {roleDef.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="sm:col-span-2">
+                <AdminInput
+                  label="Portal Login PIN / Password (optional)"
+                  value={form.pin ?? ''}
+                  onChange={(v) => setForm((f) => ({ ...f, pin: v }))}
+                  placeholder="Leave blank to keep existing (default: ecell@2026)"
+                />
               </div>
             </div>
-
-            <div className="sm:col-span-2">
-              <AdminInput
-                label="Portal Login PIN / Password (optional)"
-                value={form.pin ?? ''}
-                onChange={(v) => setForm((f) => ({ ...f, pin: v }))}
-                placeholder="Leave blank to keep existing (default: ecell@2026)"
-              />
+            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-paper-muted">
+              <button onClick={close} className="text-xs text-ink-muted hover:text-ink px-4 py-2 border border-paper-muted rounded-sm transition-colors">
+                Cancel
+              </button>
+              <button
+                onClick={save}
+                disabled={saving}
+                className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-5 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
+              >
+                {saving && <Loader2Icon size={12} className="animate-spin" />}
+                {saving ? 'Saving...' : 'Save Changes'}
+              </button>
             </div>
-          </div>
-          <div className="flex gap-3 mt-5">
-            <button
-              onClick={save}
-              disabled={saving}
-              className="flex items-center gap-2 bg-ink text-paper-DEFAULT text-xs font-semibold px-5 py-2 rounded-sm hover:bg-ink/80 transition-colors disabled:opacity-50"
-            >
-              {saving && <Loader2Icon size={12} className="animate-spin" />}
-              {saving ? 'Saving...' : 'Save'}
-            </button>
-            <button onClick={close} className="text-xs text-ink-muted hover:text-ink px-4 py-2 border border-paper-muted rounded-sm transition-colors">
-              Cancel
-            </button>
           </div>
         </div>
       )}
@@ -1343,7 +1362,26 @@ function TeamManager() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink truncate leading-tight">{m.name}</p>
-                    <p className="text-xs text-ink-muted font-mono truncate mt-0.5">{m.role}</p>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                      <p className="text-xs text-ink-muted font-mono truncate">{m.role}</p>
+                      {m.tags && m.tags.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1">
+                          {m.tags.map((tag) => {
+                            const def = getRoleDefinition(tag);
+                            return (
+                              <span
+                                key={tag}
+                                className={`text-[9px] font-mono px-1.5 py-0.2 rounded-full border ${
+                                  def?.badgeClass || 'bg-paper-light text-ink-muted border-paper-muted'
+                                }`}
+                              >
+                                {def?.shortLabel || tag}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
 

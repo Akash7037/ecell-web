@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getStoredMembers, saveStoredMember, deleteStoredMember, StoredMember } from '@/lib/dataStoreServer';
 import { randomBytes } from 'crypto';
 
+export const dynamic = 'force-dynamic';
+
 // GET /api/members — returns all members
 export async function GET() {
   try {

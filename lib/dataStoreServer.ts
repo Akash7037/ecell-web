@@ -1030,3 +1030,108 @@ export async function deleteStoredEventSuggestion(id: string): Promise<boolean> 
 
   return true;
 }
+
+
+// ─── Certificates Store ────────────────────────────────────────────────────────
+const certificatesFilePath = path.join(process.cwd(), 'data', 'certificates-store.json');
+const CERTIFICATES_SETTINGS_KEY = 'certificates_registry';
+
+export interface StoredCertificate {
+  code: string; // e.g. EXP0001
+  verifyUrl: string;
+  eventCode: string; // 3-char prefix e.g. EXP
+  eventId: string;
+  eventName: string;
+  eventDate: string;
+  participantName: string;
+  classAndYear: string;
+  batchId: string;
+  createdAt: string;
+  rawRow?: Record<string, string>;
+}
+
+export async function getStoredCertificates(): Promise<StoredCertificate[]> {
+  let certs: StoredCertificate[] = [];
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('value')
+        .eq('key', CERTIFICATES_SETTINGS_KEY)
+        .maybeSingle();
+
+      if (!error && data?.value?.certificates && Array.isArray(data.value.certificates)) {
+        certs = data.value.certificates;
+      }
+    } catch (err) {
+      console.warn('Supabase certificates read warning:', err);
+    }
+  }
+
+  if (certs.length === 0) {
+    certs = readJsonFile<StoredCertificate[]>(certificatesFilePath, []);
+  }
+
+  return certs;
+}
+
+export async function getCertificateByCode(code: string): Promise<StoredCertificate | null> {
+  const normalized = code.trim().toUpperCase();
+  if (!normalized) return null;
+
+  const certs = await getStoredCertificates();
+  return certs.find((c) => c.code.toUpperCase() === normalized) || null;
+}
+
+export async function saveCertificateBatch(newCerts: StoredCertificate[]): Promise<StoredCertificate[]> {
+  const existing = await getStoredCertificates();
+  const existingCodes = new Set(existing.map((c) => c.code.toUpperCase()));
+  const filteredNew = newCerts.filter((c) => !existingCodes.has(c.code.toUpperCase()));
+  const merged = [...filteredNew, ...existing];
+
+  try {
+    writeJsonFile(certificatesFilePath, merged);
+  } catch (err) {
+    console.warn('File store certificates save error:', err);
+  }
+
+  if (supabase) {
+    try {
+      await supabase.from('site_settings').upsert({
+        key: CERTIFICATES_SETTINGS_KEY,
+        value: { certificates: merged },
+        updated_at: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.warn('Supabase certificates save error:', err);
+    }
+  }
+
+  return filteredNew;
+}
+
+export async function deleteCertificateBatch(batchId: string): Promise<boolean> {
+  const existing = await getStoredCertificates();
+  const filtered = existing.filter((c) => c.batchId !== batchId);
+
+  try {
+    writeJsonFile(certificatesFilePath, filtered);
+  } catch (err) {
+    console.warn('File store certificates delete error:', err);
+  }
+
+  if (supabase) {
+    try {
+      await supabase.from('site_settings').upsert({
+        key: CERTIFICATES_SETTINGS_KEY,
+        value: { certificates: filtered },
+        updated_at: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.warn('Supabase certificates delete error:', err);
+    }
+  }
+
+  return true;
+}

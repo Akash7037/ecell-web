@@ -28,8 +28,10 @@ import {
   LightbulbIcon,
   ShieldCheckIcon,
   FolderOpenIcon,
+  AwardIcon,
 } from 'lucide-react';
 import { EventSuggestionsManager } from './EventSuggestionsManager';
+import { CertificateVerifierManager } from './CertificateVerifierManager';
 import { ROLE_DEFINITIONS, getRoleDefinition, type RlAdminTabId } from '@/lib/roles';
 import { isEventConcluded } from '@/lib/eventUtils';
 import { slugify, estimateReadTime } from '@/lib/slugUtils';
@@ -86,6 +88,7 @@ export function AdminDashboard({ allowedTabs, memberSession, onLogout }: AdminDa
     { id: 'blogs', label: 'Blog Posts', icon: BookOpenIcon },
     { id: 'content-verify', label: 'Content Verify', icon: ShieldCheckIcon },
     { id: 'doc-verify', label: 'Doc Folders', icon: FolderOpenIcon },
+    { id: 'cer-ver', label: 'cer-ver', icon: AwardIcon },
     { id: 'team', label: 'Team', icon: UsersIcon },
     { id: 'subscribers', label: 'Subscribers', icon: MailIcon },
     { id: 'settings', label: 'Settings', icon: SettingsIcon },
@@ -324,6 +327,7 @@ export function AdminDashboard({ allowedTabs, memberSession, onLogout }: AdminDa
                 </p>
               </div>
             )}
+            {activeTab === 'cer-ver' && <CertificateVerifierManager />}
             {activeTab === 'team' && <TeamManager />}
             {activeTab === 'subscribers' && <SubscribersManager />}
             {activeTab === 'settings' && <SiteSettings />}

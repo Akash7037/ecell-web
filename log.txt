@@ -20,3 +20,29 @@
 
 [2026-12-26] Fix Invisible Button Text on Dark Buttons
 - Replaced invalid Tailwind class `text-paper-DEFAULT` with `text-paper` across `components/admin/AdminDashboard.tsx`, `components/admin/AdminGate.tsx`, `components/blogger/BloggerDashboard.tsx`, and `app/rl-admin/login/page.tsx` so all dark (`bg-ink`) buttons display crisp light (`#FAF9F6`) text.
+
+[2026-12-28] Certificate Validation System (`cer-ver` + `/scan`)
+- Updated `lib/roles.ts`: Added `cer-ver` tab (`RlAdminTabId`) accessible to `super_admin`.
+- Updated `lib/dataStoreServer.ts`: Added `StoredCertificate` registry (`getStoredCertificates`, `getCertificateByCode`, `saveCertificateBatch`, `deleteCertificateBatch`) persisted in Supabase `site_settings` (`certificates_registry`) with local JSON fallback (`data/certificates-store.json`).
+- Created `app/api/certificates/route.ts`: `GET` (by `?code=` or all), `POST` (auto-generates `xxxzzzz` sequential codes + `https://ecell-vsbcetc.vercel.app/scan?code=xxxzzzz`), and `DELETE` (by `?batchId=`).
+- Created `components/admin/CertificateVerifierManager.tsx` & wired into `components/admin/AdminDashboard.tsx` (`cer-ver` tab): Upload CSV, auto-detect/map Name & Class/Year columns, select event (including concluded events), generate & download enriched CSV preserving original columns + `Certificate Code` and `Verification URL`.
+- Created `app/scan/page.tsx` and `app/scan/ScanClient.tsx`: Public certificate verification portal supporting both `/scan?code=xxxzzzz` direct verification and manual code lookup on `/scan`.
+
+[2026-12-28] Scan page (/scan) UI redesign (no push)
+- Created local safety branch ackup/scan-ui-before-redesign pointing at current main (no branch switch, no push).
+- Redesigned pp/scan/ScanClient.tsx: removed the boxed showcase/banner look (heavy emerald/red blocks) and replaced with a clean single card (small soft shadow, paper/white surface, on-brand ink/paper/vermilion styling).
+- Added option-1 surround context: left trust/info panel (official registry heading, what verification shows, "matches official record / instant verification" points, contact email) beside the card on desktop and stacked on mobile to fill empty space.
+- Kept verification flow/structure intact (dynamic server-resolved searchParams.code via getCertificateByCode, client lookup via GET /api/certificates?code=..., outer.replace URL updates, reset to /scan, verified/not-found/form states, all certificate fields).
+- Updated pp/scan/page.tsx main background from #FAF8F2 to on-brand g-paper.
+- Verified: 
+pm run typecheck passed.
+
+[2026-12-28] Scan page (/scan) UI revision 2 (no push)
+- Revised pp/scan/ScanClient.tsx per feedback: removed the left trust/info panel content ("Verify a certificate" block + trust points), removed the verified-state tick icon/extra sentence, and centered a single clean card.
+- Added subtle glassy card styling with small shadow and lightweight pointer-based tilt/shine effect (small max tilt, CSS vars updated on pointer move, reset on leave/up/cancel, respects prefers-reduced-motion; no animation loops) for desktop hover and mobile touch.
+- Kept verification flow/structure intact (server-resolved code, /api/certificates?code= lookup, router.replace URL sync/reset, verified/not-found/form states).
+- Verified: 
+pm run typecheck passed.
+
+[2026-12-28] Scan page (/scan) UI revision 3 (no push)
+- Tweaked scan page background/card contrast for visual clarity: main bg set to soft #F3F2EE, card made more solid (g-white/88) with slightly clearer shadow, and added a subtle static warm radial backdrop behind the card area (no animation). Typecheck passed.

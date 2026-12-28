@@ -1,0 +1,82 @@
+[
+  {
+    "code": "PE20001",
+    "verifyUrl": "https://ecell-vsbcetc.vercel.app/scan?code=PE20001",
+    "eventCode": "PE2",
+    "eventId": "expo-26",
+    "eventName": "Project Expo '26",
+    "eventDate": "Dates Announcing Soon · Concluded",
+    "participantName": "Arun Kumar",
+    "classAndYear": "CSE - III Year",
+    "batchId": "batch-1798452809844-1f4db8",
+    "createdAt": "2026-12-28T10:13:29.845Z",
+    "rawRow": {
+      "name": "Arun Kumar",
+      "Class & Year": "CSE - III Year"
+    }
+  },
+  {
+    "code": "PE20002",
+    "verifyUrl": "https://ecell-vsbcetc.vercel.app/scan?code=PE20002",
+    "eventCode": "PE2",
+    "eventId": "expo-26",
+    "eventName": "Project Expo '26",
+    "eventDate": "Dates Announcing Soon · Concluded",
+    "participantName": "Priya Sharma",
+    "classAndYear": "AIML - II Year",
+    "batchId": "batch-1798452809844-1f4db8",
+    "createdAt": "2026-12-28T10:13:29.845Z",
+    "rawRow": {
+      "name": "Priya Sharma",
+      "Class & Year": "AIML - II Year"
+    }
+  },
+  {
+    "code": "PE20003",
+    "verifyUrl": "https://ecell-vsbcetc.vercel.app/scan?code=PE20003",
+    "eventCode": "PE2",
+    "eventId": "expo-26",
+    "eventName": "Project Expo '26",
+    "eventDate": "Dates Announcing Soon · Concluded",
+    "participantName": "Rahul Kumar",
+    "classAndYear": "ECE - IV Year",
+    "batchId": "batch-1798452809844-1f4db8",
+    "createdAt": "2026-12-28T10:13:29.845Z",
+    "rawRow": {
+      "name": "Rahul Kumar",
+      "Class & Year": "ECE - IV Year"
+    }
+  },
+  {
+    "code": "PE20004",
+    "verifyUrl": "https://ecell-vsbcetc.vercel.app/scan?code=PE20004",
+    "eventCode": "PE2",
+    "eventId": "expo-26",
+    "eventName": "Project Expo '26",
+    "eventDate": "Dates Announcing Soon · Concluded",
+    "participantName": "Divya S",
+    "classAndYear": "CSE - II Year",
+    "batchId": "batch-1798452809844-1f4db8",
+    "createdAt": "2026-12-28T10:13:29.845Z",
+    "rawRow": {
+      "name": "Divya S",
+      "Class & Year": "CSE - II Year"
+    }
+  },
+  {
+    "code": "PE20005",
+    "verifyUrl": "https://ecell-vsbcetc.vercel.app/scan?code=PE20005",
+    "eventCode": "PE2",
+    "eventId": "expo-26",
+    "eventName": "Project Expo '26",
+    "eventDate": "Dates Announcing Soon · Concluded",
+    "participantName": "Karthik R",
+    "classAndYear": "IT - III Year",
+    "batchId": "batch-1798452809844-1f4db8",
+    "createdAt": "2026-12-28T10:13:29.845Z",
+    "rawRow": {
+      "name": "Karthik R",
+      "Class & Year": "IT - III Year"
+    }
+  }
+]

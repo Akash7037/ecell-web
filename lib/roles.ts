@@ -65,6 +65,7 @@ export type RlAdminTabId =
   | 'blogs'
   | 'content-verify'
   | 'doc-verify'
+  | 'cer-ver'
   | 'team'
   | 'subscribers'
   | 'settings';
@@ -75,6 +76,7 @@ export const RL_ADMIN_TABS: { id: RlAdminTabId; label: string }[] = [
   { id: 'blogs', label: 'Blogs' },
   { id: 'content-verify', label: 'Content Verify' },
   { id: 'doc-verify', label: 'Doc Folders' },
+  { id: 'cer-ver', label: 'cer-ver' },
   { id: 'team', label: 'Team & Roles' },
   { id: 'subscribers', label: 'Subscribers' },
   { id: 'settings', label: 'Settings' },

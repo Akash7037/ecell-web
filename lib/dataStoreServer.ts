@@ -3,6 +3,7 @@ import path from 'path';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { members as seedMembers } from '@/data/seed';
 
+
 export interface StoredEvent {
   id: string;
   name: string;
@@ -18,12 +19,20 @@ export interface StoredEvent {
   isConcluded?: boolean;
   isComingSoon?: boolean;
   isRegistrationClosed?: boolean;
+
+  teamId?: string;
+  createdBy?: string;
+  updatedBy?: string;
+
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface StoredMember {
   id: string;
   name: string;
   role: string;
+  teamId?: string;
   avatarUrl?: string;
   portfolioUrl?: string;
   sortOrder?: number;
@@ -106,24 +115,45 @@ const subscribersFilePath = path.join(process.cwd(), 'data', 'subscribers-store.
 const blogsFilePath = path.join(process.cwd(), 'data', 'blogs-store.json');
 const eventSuggestionsFilePath = path.join(process.cwd(), 'data', 'event-suggestions-store.json');
 
-// ─── Supabase Client (Optional Cloud Sync) ────────────────────────────────────
-let supabase: SupabaseClient | null = null;
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-if (supabaseUrl && supabaseKey) {
+// ─── Supabase Client (Server-Side Cloud Sync) ────────────────────────────────
+
+let supabase: SupabaseClient | null = null;
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+
+if (!supabaseUrl) {
+  console.warn('Supabase URL is not configured.');
+}
+
+if (!supabaseServiceKey) {
+  console.error(
+    'SUPABASE_SERVICE_ROLE_KEY is missing. Server-side Supabase writes will not work.'
+  );
+}
+
+if (supabaseUrl && supabaseServiceKey) {
   try {
-    supabase = createClient(supabaseUrl, supabaseKey, {
-      auth: { persistSession: false },
+    supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
       global: {
-        fetch: (url, options) => fetch(url, { ...options, cache: 'no-store' }),
+        fetch: (url, options) =>
+          fetch(url, {
+            ...options,
+            cache: 'no-store',
+          }),
       },
     });
-  } catch (err) {
-    console.warn('Supabase client initialization warning:', err);
+  } catch (error) {
+    console.error('Supabase client initialization failed:', error);
     supabase = null;
   }
 }
+
 
 // ─── File System Helpers ───────────────────────────────────────────────────────
 function readJsonFile<T>(filePath: string, fallback: T): T {
@@ -173,6 +203,11 @@ export async function getStoredEvents(): Promise<StoredEvent[]> {
                 registration_url: ev.registrationUrl || '',
                 image_url: ev.imageUrl || '',
                 gallery: ev.gallery || [],
+                team_id: ev.teamId || null,
+                created_by: ev.createdBy || null,
+                updated_by: ev.updatedBy || null,
+                created_at: ev.createdAt || new Date().toISOString(),
+                updated_at: ev.updatedAt || new Date().toISOString(),
               });
             } catch (err) {
               console.warn('Error seeding event to Supabase:', err);
@@ -221,6 +256,14 @@ export async function getStoredEvents(): Promise<StoredEvent[]> {
           registrationUrl: d.registration_url || d.registrationUrl || '',
           imageUrl: d.image_url || d.imageUrl || '',
           gallery: Array.isArray(d.gallery) ? d.gallery : [],
+
+        // Event ownership and team information
+          teamId: d.team_id || d.teamId || undefined,
+          createdBy: d.created_by || d.createdBy || undefined,
+          updatedBy: d.updated_by || d.updatedBy || undefined,
+          createdAt: d.created_at || d.createdAt || undefined,
+          updatedAt: d.updated_at || d.updatedAt || undefined,
+
           isComingSoon: comingSoonSet.has(d.id),
           isRegistrationClosed: closedRegSet.has(d.id),
         }));
@@ -275,6 +318,13 @@ export async function saveStoredEvent(event: StoredEvent): Promise<StoredEvent> 
         registration_url: event.registrationUrl || '',
         image_url: event.imageUrl || '',
         gallery: event.gallery || [],
+
+        // Event ownership and team information
+        team_id: event.teamId || null,
+        created_by: event.createdBy || null,
+        updated_by: event.updatedBy || null,
+        created_at: event.createdAt || new Date().toISOString(),
+        updated_at: event.updatedAt || new Date().toISOString(),
       });
 
       if (event.isComingSoon !== undefined) {
@@ -561,6 +611,7 @@ export async function getStoredMembers(): Promise<StoredMember[]> {
           name: d.name,
           role: d.role,
           avatarUrl: d.avatar_url || d.avatarUrl || '',
+          teamId: d.team_id || d.teamId || undefined,
           portfolioUrl: d.portfolio_url || d.portfolioUrl || '',
           sortOrder: d.sort_order ?? 0,
           tags: rolesMap[d.id]?.tags || (Array.isArray(d.tags) ? d.tags : []),
@@ -619,6 +670,7 @@ export async function saveStoredMember(member: StoredMember): Promise<StoredMemb
         id: member.id,
         name: member.name,
         role: member.role,
+        team_id: member.teamId || null,
         avatar_url: member.avatarUrl || '',
         portfolio_url: member.portfolioUrl || '',
         sort_order: nextSortOrder,

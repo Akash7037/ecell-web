@@ -52,6 +52,9 @@ interface AdminEvent {
   isConcluded?: boolean;
   isComingSoon?: boolean;
   isRegistrationClosed?: boolean;
+  teamId?: string;
+  createdBy?: string;
+  updatedBy?: string;
 }
 
 interface AdminMember {
@@ -306,7 +309,13 @@ export function AdminDashboard({ allowedTabs, memberSession, onLogout }: AdminDa
           </div>
         ) : (
           <>
-            {activeTab === 'events' && <EventsManager />}
+            {activeTab === 'events' && (
+              <EventsManager
+                isTeamScoped={
+                  !!memberSession && !memberSession.tags.includes('super_admin')
+                }
+              />
+            )}
             {activeTab === 'suggestions' && <EventSuggestionsManager />}
             {activeTab === 'blogs' && <BlogsManager />}
             {activeTab === 'content-verify' && (
@@ -339,7 +348,11 @@ export function AdminDashboard({ allowedTabs, memberSession, onLogout }: AdminDa
 }
 
 // ─── Events Manager ───────────────────────────────────────
-function EventsManager() {
+function EventsManager({
+  isTeamScoped = false,
+}: {
+  isTeamScoped?: boolean;
+}) {
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -608,17 +621,19 @@ function EventsManager() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          {reordering && (
+          {!isTeamScoped && reordering && (
             <span className="flex items-center gap-1.5 text-xs text-vermilion font-mono animate-pulse">
               <Loader2Icon size={13} className="animate-spin" /> Saving order...
             </span>
           )}
+
           {notice && !reordering && (
             <span className="flex items-center gap-1.5 text-xs text-emerald-600 font-mono">
               <CheckCircle2Icon size={14} />
               {notice}
             </span>
           )}
+
           <button
             onClick={openAdd}
             className="flex items-center gap-2 bg-ink text-paper text-xs font-semibold px-4 py-2 rounded-sm hover:bg-ink/80 transition-colors"
@@ -626,17 +641,21 @@ function EventsManager() {
             <PlusIcon size={12} /> Add Event
           </button>
         </div>
-      </div>
-
-      {/* Helpful queue reorder explanation card */}
-      <div className="flex items-center justify-between gap-3 mb-6 p-3 bg-paper-dim border border-paper-muted rounded-sm text-xs text-ink-muted">
-        <div className="flex items-center gap-2.5">
-          <GripVerticalIcon size={16} className="text-ink-light shrink-0" />
-          <span>
-            <strong className="text-ink font-semibold">Queue Order:</strong> Drag &amp; drop cards or use the <span className="font-mono bg-paper px-1 py-0.5 rounded border border-paper-muted">↑</span> <span className="font-mono bg-paper px-1 py-0.5 rounded border border-paper-muted">↓</span> arrows to reorder which events display first on the homepage and events page (like Spotify queue).
-          </span>
         </div>
-      </div>
+
+      {!isTeamScoped && (
+        <>
+          {/* Helpful queue reorder explanation card */}
+          <div className="flex items-center justify-between gap-3 mb-6 p-3 bg-paper-dim border border-paper-muted rounded-sm text-xs text-ink-muted">
+            <div className="flex items-center gap-2.5">
+              <GripVerticalIcon size={16} className="text-ink-light shrink-0" />
+              <span>
+                <strong className="text-ink font-semibold">Queue Order:</strong> Drag &amp; drop cards or use the <span className="font-mono bg-paper px-1 py-0.5 rounded border border-paper-muted">↑</span> <span className="font-mono bg-paper px-1 py-0.5 rounded border border-paper-muted">↓</span> arrows to reorder which events display first on the homepage and events page (like Spotify queue).
+              </span>
+            </div>
+          </div>
+        </>
+      )}
 
       {(adding || editing) && (
         <div ref={formRef} className="mb-8 border border-paper-muted rounded-sm p-6 bg-paper-dim">
@@ -856,7 +875,7 @@ function EventsManager() {
               return (
                 <div
                   key={ev.id}
-                  draggable={!adding && !editing && eventFilter === 'all'}
+                  draggable={!isTeamScoped && !adding && !editing && eventFilter === 'all'}
                   onDragStart={(e) => handleDragStart(e, realIndex)}
                   onDragOver={(e) => handleDragOver(e, realIndex)}
                   onDragEnd={handleDragEnd}
@@ -870,44 +889,46 @@ function EventsManager() {
                   }`}
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    {/* Left Controls: Queue Number, Drag Handle, Arrow Buttons */}
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono text-[11px] font-bold text-ink-light/80 w-5 text-center">
-                        {realIndex + 1}
-                      </span>
+                    {/* Left Controls: Queue Number, Drag Handle, Arrow Buttons (Super Admin only) */}
+                    {!isTeamScoped && (
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-mono text-[11px] font-bold text-ink-light/80 w-5 text-center">
+                          {realIndex + 1}
+                        </span>
 
-                      <div
-                        title={eventFilter === 'all' ? 'Drag to reorder' : 'Switch to All Events to reorder'}
-                        className={`p-1 rounded transition-colors ${
-                          eventFilter === 'all'
-                            ? 'cursor-grab active:cursor-grabbing text-ink-light hover:text-ink hover:bg-paper-muted'
-                            : 'opacity-30 cursor-not-allowed text-ink-light'
-                        }`}
-                      >
-                        <GripVerticalIcon size={16} />
-                      </div>
+                        <div
+                          title={eventFilter === 'all' ? 'Drag to reorder' : 'Switch to All Events to reorder'}
+                          className={`p-1 rounded transition-colors ${
+                            eventFilter === 'all'
+                              ? 'cursor-grab active:cursor-grabbing text-ink-light hover:text-ink hover:bg-paper-muted'
+                              : 'opacity-30 cursor-not-allowed text-ink-light'
+                          }`}
+                        >
+                          <GripVerticalIcon size={16} />
+                        </div>
 
-                      <div className="flex flex-col -space-y-0.5 opacity-60 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                        <button
-                          type="button"
-                          disabled={realIndex === 0 || eventFilter !== 'all'}
-                          onClick={() => moveEvent(realIndex, 'up')}
-                          title="Move up in queue"
-                          className="p-0.5 text-ink-light hover:text-ink disabled:opacity-20 disabled:cursor-not-allowed"
-                        >
-                          <ChevronUpIcon size={12} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={realIndex === events.length - 1 || eventFilter !== 'all'}
-                          onClick={() => moveEvent(realIndex, 'down')}
-                          title="Move down in queue"
-                          className="p-0.5 text-ink-light hover:text-ink disabled:opacity-20 disabled:cursor-not-allowed"
-                        >
-                          <ChevronDownIcon size={12} />
-                        </button>
+                        <div className="flex flex-col -space-y-0.5 opacity-60 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                          <button
+                            type="button"
+                            disabled={realIndex === 0 || eventFilter !== 'all'}
+                            onClick={() => moveEvent(realIndex, 'up')}
+                            title="Move up in queue"
+                            className="p-0.5 text-ink-light hover:text-ink disabled:opacity-20 disabled:cursor-not-allowed"
+                          >
+                            <ChevronUpIcon size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={realIndex === events.length - 1 || eventFilter !== 'all'}
+                            onClick={() => moveEvent(realIndex, 'down')}
+                            title="Move down in queue"
+                            className="p-0.5 text-ink-light hover:text-ink disabled:opacity-20 disabled:cursor-not-allowed"
+                          >
+                            <ChevronDownIcon size={12} />
+                          </button>
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Event Thumbnail */}
                     <div className="w-12 h-12 rounded-sm bg-paper-muted flex items-center justify-center shrink-0 overflow-hidden border border-paper-muted">
@@ -938,7 +959,16 @@ function EventsManager() {
                           </span>
                         )}
                       </div>
-                      <p className="font-semibold text-sm text-ink truncate">{ev.name}</p>
+
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-semibold text-sm text-ink truncate">{ev.name}</p>
+
+                        {ev.teamId && (
+                          <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-paper-muted text-ink-muted">
+                            {ev.teamId.replace('team-', 'Team ')}
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-ink-muted mt-0.5 truncate">{ev.shortDescription}</p>
                       <p className="text-xs text-ink-light mt-1 font-mono">{ev.date} · {ev.time}</p>
                     </div>
@@ -976,19 +1006,21 @@ function EventsManager() {
                     >
                       {ev.isRegistrationClosed ? 'Reg: CLOSED' : 'Reg: OPEN'}
                     </button>
-                    <button
-                      onClick={() => broadcastEvent(ev)}
-                      disabled={broadcastingId === ev.id}
-                      title="Notify subscribers via Brevo email"
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-ink border border-paper-muted hover:border-vermilion hover:text-vermilion transition-colors rounded-sm"
-                    >
-                      {broadcastingId === ev.id ? (
-                        <Loader2Icon size={12} className="animate-spin text-vermilion" />
-                      ) : (
-                        <SendIcon size={12} />
-                      )}
-                      <span>{broadcastingId === ev.id ? 'Sending...' : 'Notify Email'}</span>
-                    </button>
+                    {!isTeamScoped && (
+                      <button
+                        onClick={() => broadcastEvent(ev)}
+                        disabled={broadcastingId === ev.id}
+                        title="Notify subscribers via Brevo email"
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-ink border border-paper-muted hover:border-vermilion hover:text-vermilion transition-colors rounded-sm"
+                      >
+                        {broadcastingId === ev.id ? (
+                          <Loader2Icon size={12} className="animate-spin text-vermilion" />
+                        ) : (
+                          <SendIcon size={12} />
+                        )}
+                        <span>{broadcastingId === ev.id ? 'Sending...' : 'Notify Email'}</span>
+                      </button>
+                    )}
                     <button onClick={() => openEdit(ev)} aria-label="Edit" className="p-2 text-ink-muted hover:text-ink transition-colors rounded-sm hover:bg-paper-muted">
                       <PencilIcon size={14} />
                     </button>

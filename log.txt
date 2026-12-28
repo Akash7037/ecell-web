@@ -32,7 +32,8 @@
 - Created local safety branch ackup/scan-ui-before-redesign pointing at current main (no branch switch, no push).
 - Redesigned pp/scan/ScanClient.tsx: removed the boxed showcase/banner look (heavy emerald/red blocks) and replaced with a clean single card (small soft shadow, paper/white surface, on-brand ink/paper/vermilion styling).
 - Added option-1 surround context: left trust/info panel (official registry heading, what verification shows, "matches official record / instant verification" points, contact email) beside the card on desktop and stacked on mobile to fill empty space.
-- Kept verification flow/structure intact (dynamic server-resolved searchParams.code via getCertificateByCode, client lookup via GET /api/certificates?code=..., outer.replace URL updates, reset to /scan, verified/not-found/form states, all certificate fields).
+- Kept verification flow/structure intact (dynamic server-resolved searchParams.code via getCertificateByCode, client lookup via GET /api/certificates?code=..., 
+outer.replace URL updates, reset to /scan, verified/not-found/form states, all certificate fields).
 - Updated pp/scan/page.tsx main background from #FAF8F2 to on-brand g-paper.
 - Verified: 
 pm run typecheck passed.
@@ -46,3 +47,138 @@ pm run typecheck passed.
 
 [2026-12-28] Scan page (/scan) UI revision 3 (no push)
 - Tweaked scan page background/card contrast for visual clarity: main bg set to soft #F3F2EE, card made more solid (g-white/88) with slightly clearer shadow, and added a subtle static warm radial backdrop behind the card area (no animation). Typecheck passed.
+
+# E-CELL WEBSITE – DEVELOPMENT LOG
+
+## Module: Team-Based Event Management & Access Control
+
+**Date:** 28 December 2026  
+**Module:** Event Management  
+**Status:** Implementation completed; testing and final security verification pending.
+
+---
+
+## 1. Team-Based Event Ownership – Data Store Changes
+
+**File modified:** `lib/dataStoreServer.ts`
+
+### Changes implemented
+
+- Extended the `StoredMember` structure to include `teamId`.
+- Extended the `StoredEvent` structure with team ownership and tracking fields:
+  - `teamId`
+  - `createdBy`
+  - `updatedBy`
+  - `createdAt`
+  - `updatedAt`
+- Updated member retrieval logic to fetch `team_id` from Supabase.
+- Updated member saving logic to persist team assignments.
+- Updated event retrieval logic to map Supabase ownership fields into the application data model.
+- Updated event saving logic to persist team ownership and tracking information.
+- Preserved compatibility with existing event data and the existing data-store structure.
+
+### Purpose
+
+To establish team ownership at the data layer and ensure that event records can identify their responsible team and the members who create or modify them.
+
+---
+
+## 2. Event API Authentication and Authorization
+
+**File modified:** `app/api/events/route.ts`
+
+### Changes implemented
+
+Introduced server-side authentication and authorization for event operations.
+
+**Authentication mechanisms:**
+
+- Member authentication through the `ecell_rl_session` cookie.
+- Super Admin authentication through the `session_token` cookie.
+- Member session signature verification using HMAC-SHA256.
+- Session expiration validation.
+- Member identity and team assignment verification against stored member records.
+
+**GET API:**
+
+- Public visitors retain access to the existing public event listing.
+- Super Admin can retrieve all events.
+- Team members can retrieve only events belonging to their assigned team.
+
+**POST API:**
+
+- Authentication is required to create or modify events.
+- Team members automatically receive ownership of their assigned team.
+- Client-provided ownership information is not trusted for team-member creation.
+- Team members cannot modify events belonging to another team.
+- Super Admin can create events and select a team.
+- Original ownership information is preserved when an event is updated.
+- Creator and updater information and timestamps are maintained.
+
+**DELETE API:**
+
+- Authentication is required.
+- Team members can delete only their own team's events.
+- Super Admin can delete events across teams.
+- Unauthorized deletion requests return HTTP 403.
+
+**Additional implementation:**
+
+- Added event page revalidation after create, update and delete operations.
+- Added request validation and error handling.
+- Preserved existing public event visibility.
+
+### Purpose
+
+To enforce team-based event ownership and prevent unauthorized cross-team event modifications through direct API requests.
+
+---
+
+## 3. Team Roles and Permission Logic
+
+**File modified:** `lib/roles.ts`
+
+### Changes implemented
+
+- Introduced a `TeamId` type representing four teams:
+  - `team-1`
+  - `team-2`
+  - `team-3`
+  - `team-4`
+- Added team definitions and team lookup utilities.
+- Added team ID validation.
+- Added role-checking utilities.
+- Introduced team event access helper functions:
+  - `canAccessTeamEvent()`
+  - `canManageTeamEvent()`
+
+### Permission structure
+
+**Super Admin:**
+- Can access events across all four teams.
+- Can create, edit and delete events across teams.
+
+**Team Members:**
+- Can access events belonging to their assigned team.
+- Can create events for their own team.
+- Can edit and delete events belonging to their own team.
+- Cannot manage another team's events.
+
+**Team Leads:**
+- Have the same event-management permissions as other members.
+- Lead designation does not grant additional event permissions.
+
+### Purpose
+
+To centralize team definitions and event access rules instead of scattering permission logic throughout the application.
+
+---
+
+## 4. Admin Dashboard – Team-Scoped Event Interface
+
+**File modified:** `components/admin/AdminDashboard.tsx`
+
+### Changes implemented
+
+- Introduced team-scoped event management behaviour.
+- Added the `is

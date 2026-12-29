@@ -1,5 +1,11 @@
+
 import { NextRequest, NextResponse } from 'next/server';
-import { getStoredMembers, saveStoredMember, deleteStoredMember, StoredMember } from '@/lib/dataStoreServer';
+import {
+  getStoredMembers,
+  saveStoredMember,
+  deleteStoredMember,
+  StoredMember,
+} from '@/lib/dataStoreServer';
 import { randomBytes } from 'crypto';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +17,10 @@ export async function GET() {
     return NextResponse.json(members);
   } catch (error) {
     console.error('Failed to fetch members:', error);
-    return NextResponse.json({ error: 'Failed to fetch members' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch members' },
+      { status: 500 }
+    );
   }
 }
 
@@ -31,11 +40,16 @@ export async function POST(request: NextRequest) {
       id: body.id || `m-${randomBytes(6).toString('hex')}`,
       name: body.name.trim(),
       role: body.role.trim(),
+      teamId: body.teamId || undefined,
       avatarUrl: body.avatarUrl?.trim() || undefined,
       portfolioUrl: body.portfolioUrl?.trim() || undefined,
-      sortOrder: typeof body.sortOrder === 'number' ? body.sortOrder : undefined,
+      sortOrder:
+        typeof body.sortOrder === 'number' ? body.sortOrder : undefined,
       tags: Array.isArray(body.tags) ? body.tags : undefined,
-      pin: typeof body.pin === 'string' && body.pin.trim() ? body.pin.trim() : undefined,
+      pin:
+        typeof body.pin === 'string' && body.pin.trim()
+          ? body.pin.trim()
+          : undefined,
     };
 
     const saved = await saveStoredMember(member);

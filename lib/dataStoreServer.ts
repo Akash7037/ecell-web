@@ -519,52 +519,58 @@ interface MemberRoleRecord {
   pin?: string;
 }
 
-async function getMemberRolesMap(): Promise<Record<string, MemberRoleRecord>> {
-  if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('site_settings')
-        .select('value')
-        .eq('key', MEMBER_ROLES_SETTINGS_KEY)
-        .maybeSingle();
 
-      if (!error && data?.value && typeof data.value === 'object') {
-        return data.value as Record<string, MemberRoleRecord>;
-      }
-    } catch (err) {
-      console.warn('Supabase getMemberRolesMap error, using file fallback:', err);
-    }
+async function getMemberRolesMap(): Promise<Record<string, MemberRoleRecord>> {
+  if (!supabase) {
+    throw new Error('Supabase is not configured. Cannot load member roles.');
   }
-  return readJsonFile<Record<string, MemberRoleRecord>>(memberRolesFilePath, {});
+
+  const { data, error } = await supabase
+    .from('site_settings')
+    .select('value')
+    .eq('key', MEMBER_ROLES_SETTINGS_KEY)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Supabase getMemberRolesMap error:', error);
+    throw error;
+  }
+
+  if (data?.value && typeof data.value === 'object') {
+    return data.value as Record<string, MemberRoleRecord>;
+  }
+
+  return {};
 }
 
-async function saveMemberRoleRecord(memberId: string, tags?: string[], pin?: string) {
+async function saveMemberRoleRecord(
+  memberId: string,
+  tags?: string[],
+  pin?: string
+) {
+  if (!supabase) {
+    throw new Error('Supabase is not configured. Cannot save member roles.');
+  }
+
   const map = await getMemberRolesMap();
   const existing = map[memberId] || { tags: [] };
+
   map[memberId] = {
     tags: Array.isArray(tags) ? tags : existing.tags,
     pin: pin !== undefined ? pin : existing.pin,
   };
 
-  if (supabase) {
-    try {
-      const { error } = await supabase.from('site_settings').upsert({
-        key: MEMBER_ROLES_SETTINGS_KEY,
-        value: map,
-        updated_at: new Date().toISOString(),
-      });
-      if (error) {
-        console.error('Supabase saveMemberRoleRecord error:', error);
-      }
-    } catch (err) {
-      console.warn('Supabase saveMemberRoleRecord exception:', err);
-    }
-  }
+  const { error } = await supabase
+    .from('site_settings')
+    .upsert({
+      key: MEMBER_ROLES_SETTINGS_KEY,
+      value: map,
+      updated_at: new Date().toISOString(),
+    });
 
-  try {
-    writeJsonFile(memberRolesFilePath, map);
-  } catch (err) {
-    console.warn('File store memberRoles save error:', err);
+  if (error) {
+    console.error('Supabase saveMemberRoleRecord error:', error);
+    throw error;
   }
 }
 

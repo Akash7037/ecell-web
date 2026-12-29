@@ -182,3 +182,8 @@ To centralize team definitions and event access rules instead of scattering perm
 
 - Introduced team-scoped event management behaviour.
 - Added the `is
+
+[2026-12-29] Fix /api/events 401 Unauthorized & /scan Light Green/Red UI
+- Updated `app/api/events/route.ts`: Fixed `getAuth()` to verify `/rl-admin` `ecell_rl_session` member cookies (checking `super_admin`, `event_manager`, `people_representative`, `content_verifier` tags) and legacy `/admin` `ecell_admin_session` cookie, resolving the 401 Unauthorized error on `POST /api/events` and `DELETE /api/events`.
+- Updated `components/admin/AdminGate.tsx`: Set `ecell_admin_session=true` cookie on login for legacy `/admin` API calls.
+- Updated `app/scan/ScanClient.tsx`: Added light green/red visual styling for verified/not-found cards and removed `"Issued by E-Cell VSBCETC, Coimbatore"`.

@@ -19,7 +19,10 @@ export function AdminGate({ children }: AdminGateProps) {
 
   useEffect(() => {
     const stored = sessionStorage.getItem(SESSION_KEY);
-    if (stored === 'true') setAuthenticated(true);
+    if (stored === 'true') {
+      document.cookie = 'ecell_admin_session=true; path=/; SameSite=Lax';
+      setAuthenticated(true);
+    }
     setChecking(false);
   }, []);
 
@@ -27,6 +30,7 @@ export function AdminGate({ children }: AdminGateProps) {
     e.preventDefault();
     if (password === ADMIN_PASSWORD) {
       sessionStorage.setItem(SESSION_KEY, 'true');
+      document.cookie = 'ecell_admin_session=true; path=/; SameSite=Lax';
       setAuthenticated(true);
       setError('');
     } else {

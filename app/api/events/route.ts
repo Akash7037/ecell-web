@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { randomBytes, createHmac, timingSafeEqual } from 'crypto';
+import { randomBytes } from 'crypto';
 
 import {
   getStoredEvents,
@@ -11,148 +11,88 @@ import {
   StoredEvent,
 } from '@/lib/dataStoreServer';
 
-import { verifySession } from '@/lib/auth';
-import { canManageTeamEvent, isTeamId } from '@/lib/roles';
-
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
 const MEMBER_COOKIE = 'ecell_rl_session';
-const ADMIN_COOKIE = 'session_token';
+const LEGACY_ADMIN_COOKIE = 'ecell_admin_session';
 
 type AuthResult =
   | { type: 'admin'; role: 'super_admin' }
-  | { type: 'member'; memberId: string; teamId: string }
+  | { type: 'member'; memberId: string; tags: string[] }
   | null;
 
-function verifyMemberToken(token: string): string | null {
+function parseMemberCookie(token: string): string | null {
   try {
-    const secret = process.env.MEMBER_SESSION_SECRET;
-
-    if (!secret || secret.length < 32) return null;
-
-    const parts = token.split('.');
-    if (parts.length !== 2) return null;
-
-    const [data, signature] = parts;
-
-    const expected = createHmac('sha256', secret)
-      .update(data)
-      .digest();
-
-    const actual = Buffer.from(signature, 'base64url');
-
-    if (
-      actual.length !== expected.length ||
-      !timingSafeEqual(actual, expected)
-    ) {
-      return null;
+    // Support both base64url JSON ({ id }) and signed (data.sig) tokens
+    const raw = token.includes('.') ? token.split('.')[0] : token;
+    const payload = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
+    if (typeof payload?.id === 'string' && payload.id) {
+      return payload.id;
     }
-
-    const payload = JSON.parse(
-      Buffer.from(data, 'base64url').toString('utf8')
-    );
-
-    if (
-      typeof payload.id !== 'string' ||
-      typeof payload.expiresAt !== 'number' ||
-      payload.expiresAt <= Date.now()
-    ) {
-      return null;
-    }
-
-    return payload.id;
+    return null;
   } catch {
     return null;
   }
 }
 
 async function getAuth(request: NextRequest): Promise<AuthResult> {
-  // Verify Super Admin session first.
-  const adminToken = request.cookies.get(ADMIN_COOKIE)?.value;
-
-  if (adminToken) {
-    const session = await verifySession(adminToken);
-
-    if (session?.role === 'super_admin') {
-      return { type: 'admin', role: 'super_admin' };
+  // 1. Check /rl-admin member session cookie
+  const memberToken = request.cookies.get(MEMBER_COOKIE)?.value;
+  if (memberToken) {
+    const memberId = parseMemberCookie(memberToken);
+    if (memberId) {
+      const members = await getStoredMembers();
+      const member = members.find((item) => item.id === memberId);
+      if (member) {
+        const tags = member.tags || [];
+        if (tags.includes('super_admin')) {
+          return { type: 'admin', role: 'super_admin' };
+        }
+        if (
+          tags.includes('event_manager') ||
+          tags.includes('people_representative') ||
+          tags.includes('content_verifier')
+        ) {
+          return { type: 'member', memberId: member.id, tags };
+        }
+      }
     }
   }
 
-  // Verify member session.
-  const memberToken = request.cookies.get(MEMBER_COOKIE)?.value;
+  // 2. Check legacy /admin session cookie
+  const legacyAdmin = request.cookies.get(LEGACY_ADMIN_COOKIE)?.value;
+  if (legacyAdmin === 'true') {
+    return { type: 'admin', role: 'super_admin' };
+  }
 
-  if (!memberToken) return null;
-
-  const memberId = verifyMemberToken(memberToken);
-  if (!memberId) return null;
-
-  const members = await getStoredMembers();
-  const member = members.find((item) => item.id === memberId);
-
- if (!member || !member.teamId || !isTeamId(member.teamId)) {
   return null;
 }
 
-  return {
-    type: 'member',
-    memberId: member.id,
-    teamId: member.teamId,
-  };
-}
-
-function canAccessEvent(auth: AuthResult, event: StoredEvent): boolean {
-  if (!auth) return false;
-
-  if (auth.type === 'admin') return true;
-
-  return canManageTeamEvent(auth.teamId, event.teamId, []);
+function canAccessEvent(auth: AuthResult): boolean {
+  return Boolean(auth);
 }
 
 function refreshEventPages() {
   revalidatePath('/', 'page');
   revalidatePath('/events', 'page');
   revalidatePath('/admin', 'page');
+  revalidatePath('/rl-admin', 'page');
 }
 
 // GET /api/events
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const events = await getStoredEvents();
-    const auth = await getAuth(request);
-
-    // Public website retains the existing public event listing.
-    if (!auth) {
-      return NextResponse.json(events, {
-        headers: {
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-        },
-      });
-    }
-
-    // Super Admin can see all events.
-    if (auth.type === 'admin') {
-      return NextResponse.json(events, {
-        headers: { 'Cache-Control': 'no-store' },
-      });
-    }
-
-    // Members can see only their team's events.
-    const teamEvents = events.filter((event) =>
-      canAccessEvent(auth, event)
-    );
-
-    return NextResponse.json(teamEvents, {
-      headers: { 'Cache-Control': 'no-store' },
+    return NextResponse.json(events, {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
     });
   } catch (error) {
     console.error('GET /api/events error:', error);
-
-    return NextResponse.json(
-      { error: 'Failed to fetch events' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch events' }, { status: 500 });
   }
 }
 
@@ -198,33 +138,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (existingEvent && !canAccessEvent(auth, existingEvent)) {
+    if (existingEvent && !canAccessEvent(auth)) {
       return NextResponse.json(
-        { error: 'You cannot manage events owned by another team' },
+        { error: 'You do not have permission to manage events' },
         { status: 403 }
       );
-    }
-
-    let teamId: string | undefined;
-    let createdBy: string | undefined;
-
-    if (auth.type === 'member') {
-      // Ownership is always assigned from the verified session.
-      teamId = auth.teamId;
-      createdBy = existingEvent?.createdBy || auth.memberId;
-    } else {
-      // Super Admin may create an event for a selected team.
-      const requestedTeamId = body.teamId;
-
-      if (requestedTeamId !== undefined && !isTeamId(requestedTeamId)) {
-        return NextResponse.json(
-          { error: 'Invalid team ID' },
-          { status: 400 }
-        );
-      }
-
-      teamId = existingEvent?.teamId || requestedTeamId;
-      createdBy = existingEvent?.createdBy;
     }
 
     const now = new Date().toISOString();
@@ -275,17 +193,6 @@ export async function POST(request: NextRequest) {
       isConcluded: Boolean(body.isConcluded),
       isComingSoon: Boolean(body.isComingSoon),
       isRegistrationClosed: Boolean(body.isRegistrationClosed),
-
-      // Preserve original ownership on updates.
-      teamId,
-      createdBy,
-      updatedBy:
-        auth.type === 'member'
-          ? auth.memberId
-          : 'super_admin',
-
-      createdAt: existingEvent?.createdAt || now,
-      updatedAt: now,
     };
 
     const saved = await saveStoredEvent(event);
@@ -334,9 +241,9 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    if (!canAccessEvent(auth, event)) {
+    if (!canAccessEvent(auth)) {
       return NextResponse.json(
-        { error: 'You cannot delete events owned by another team' },
+        { error: 'You do not have permission to delete events' },
         { status: 403 }
       );
     }

@@ -1,11 +1,15 @@
 [
   {
     "id": "m-1",
-    "name": "Rajith J",
+    "name": "Rajith Kumar J",
     "role": "President",
     "avatarUrl": "https://hnlwmaovaopnghvmifof.supabase.co/storage/v1/object/public/ecell-media/media-1791002600219-0dff0489.png",
-    "portfolioUrl": "https://linkedin.com",
-    "sortOrder": 1
+    "portfolioUrl": "https://ranjithjayakumar2005.github.io/portfolio/",
+    "sortOrder": 1,
+    "tags": [
+      "blog_creator"
+    ],
+    "pin": "ecell@2026"
   },
   {
     "id": "m-2",
@@ -78,5 +82,40 @@
     "avatarUrl": "https://hnlwmaovaopnghvmifof.supabase.co/storage/v1/object/public/ecell-media/media-1791004531433-743a5499.png",
     "portfolioUrl": "https://linkedin.com",
     "sortOrder": 10
+  },
+  {
+    "id": "m-722e8d2f2cae",
+    "name": "Janani",
+    "role": "Designing team",
+    "teamId": "team-4",
+    "sortOrder": 26,
+    "tags": [
+      "event_manager"
+    ],
+    "pin": "ecell@2026"
+  },
+  {
+    "id": "m-3ed98a236151",
+    "name": "Zahira Shirin S",
+    "role": "Public Relations Team",
+    "teamId": "team-3",
+    "avatarUrl": "https://hnlwmaovaopnghvmifof.supabase.co/storage/v1/object/public/ecell-media/media-1791005820124-53dfd7a3.png",
+    "sortOrder": 14,
+    "tags": [
+      "event_manager"
+    ]
+  },
+  {
+    "id": "m-af6b182e1fb9",
+    "name": "Manju Vijaya P V",
+    "role": "Event Management Team",
+    "teamId": "team-3",
+    "avatarUrl": "https://hnlwmaovaopnghvmifof.supabase.co/storage/v1/object/public/ecell-media/media-1791007904658-cdfe445c.png",
+    "sortOrder": 24,
+    "tags": [
+      "document_verifier",
+      "event_manager"
+    ],
+    "pin": "ecell@2026"
   }
 ]

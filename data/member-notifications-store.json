@@ -1,0 +1,52 @@
+[
+  {
+    "memberId": "m-8",
+    "type": "submission",
+    "title": "Blog submitted for verification",
+    "message": "Your blog \"amazon mnc\" has been successfully submitted for verification.",
+    "submissionId": "sub-1798659003376-5efef5a171",
+    "id": "notif-1798659004330-3ceda5474e",
+    "isRead": false,
+    "createdAt": "2026-12-30T19:30:04.330Z"
+  },
+  {
+    "memberId": "m-8",
+    "type": "approved",
+    "title": "Blog approved",
+    "message": "Your blog \"crochet\" has been approved by the verification team.",
+    "submissionId": "sub-1798654126556-a8f2c5f8d8",
+    "id": "notif-1798658927982-3e0d0e3702",
+    "isRead": true,
+    "createdAt": "2026-12-30T19:28:47.983Z"
+  },
+  {
+    "memberId": "m-8",
+    "type": "submission",
+    "title": "Blog submitted for verification",
+    "message": "Your blog \"crochet\" has been successfully submitted for verification.",
+    "submissionId": "sub-1798654126556-a8f2c5f8d8",
+    "id": "notif-1798654127499-1d7ff55246",
+    "isRead": true,
+    "createdAt": "2026-12-30T18:08:47.500Z"
+  },
+  {
+    "memberId": "m-8",
+    "type": "approved",
+    "title": "Blog approved",
+    "message": "Your blog \"startup\" has been approved by the verification team.",
+    "submissionId": "sub-1798542895418-c478456920",
+    "id": "notif-1798542931143-634dc0c1ac",
+    "isRead": true,
+    "createdAt": "2026-12-29T11:15:31.144Z"
+  },
+  {
+    "memberId": "m-8",
+    "type": "submission",
+    "title": "Blog submitted for verification",
+    "message": "Your blog \"startup\" has been successfully submitted for verification.",
+    "submissionId": "sub-1798542895418-c478456920",
+    "id": "notif-1798542911420-b0306e569a",
+    "isRead": true,
+    "createdAt": "2026-12-29T11:15:11.420Z"
+  }
+]

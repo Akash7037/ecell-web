@@ -1,0 +1,55 @@
+[
+  {
+    "id": "sub-1798659003376-5efef5a171",
+    "authorId": "m-8",
+    "bloggerName": "Shobia R",
+    "title": "amazon mnc",
+    "shortDescription": "about mnc usage",
+    "contentHtml": "tesing publish",
+    "images": [],
+    "status": "pending_verification",
+    "comparisonToken": "eyJtZW1iZXJJZCI6Im0tOCIsInRpdGxlIjoiYW1hem9uIG1uYyIsInNob3J0RGVzY3JpcHRpb24iOiJhYm91dCBtbmMgdXNhZ2UiLCJleHBpcmVzQXQiOjE3OTg2NjA3OTExNjR9.a7Akaxsu2UjgOvqZJaXAn0UG-SVYt5n3vpg5SZhQWQE",
+    "verifierId": null,
+    "verificationDate": null,
+    "rejectionReason": null,
+    "submittedAt": "2026-12-30T19:30:03.375Z",
+    "createdAt": "2026-12-30T19:30:03.375Z",
+    "updatedAt": "2026-12-30T19:30:03.378Z"
+  },
+  {
+    "id": "sub-1798654126556-a8f2c5f8d8",
+    "authorId": "m-8",
+    "bloggerName": "Shobia R",
+    "title": "crochet",
+    "shortDescription": "crochet business",
+    "contentHtml": "checking",
+    "images": [],
+    "status": "approved",
+    "comparisonToken": "eyJtZW1iZXJJZCI6Im0tOCIsInRpdGxlIjoiY3JvY2hldCIsInNob3J0RGVzY3JpcHRpb24iOiJjcm9jaGV0IGJ1c2luZXNzIiwiZXhwaXJlc0F0IjoxNzk4NjU1OTE0NDc5fQ.-UXg3NR2MM3B9RKxsSHcEK5DPdg_q-korEVKrnxjplE",
+    "verifierId": "m-8",
+    "verificationDate": "2026-12-30T19:28:46.896Z",
+    "rejectionReason": null,
+    "submittedAt": "2026-12-30T18:08:46.556Z",
+    "createdAt": "2026-12-30T18:08:46.556Z",
+    "updatedAt": "2026-12-30T19:28:46.897Z"
+  },
+  {
+    "id": "sub-1798542895418-c478456920",
+    "authorId": "m-8",
+    "bloggerName": "Shobia R",
+    "title": "startup",
+    "shortDescription": "starting a business is the future. Everyone can create a startup. Not everyone owns it so it does not matter for this startup.",
+    "contentHtml": "<h2>Heading</h2>\nbvbn\n<ul>\n  <li>Point 1</li>\n</ul>\nbnb\n<img src=\"https://hnlwmaovaopnghvmifof.supabase.co/storage/v1/object/public/ecell-media/media-1798542884923-de574b8e.png\" alt=\"Blog image\" />",
+    "images": [
+      "https://hnlwmaovaopnghvmifof.supabase.co/storage/v1/object/public/ecell-media/media-1798542884923-de574b8e.png"
+    ],
+    "status": "approved",
+    "comparisonToken": "eyJtZW1iZXJJZCI6Im0tOCIsInRpdGxlIjoic3RhcnR1cCIsInNob3J0RGVzY3JpcHRpb24iOiJzdGFydGluZyBhIGJ1c2luZXNzIGlzIHRoZSBmdXR1cmUuIGV2ZXJ5b25lIGNhbiBjcmVhdGUgYSBzdGFydHVwLiBub3QgZXZlcnlvbmUgb3ducyBpdCBzbyBpdCBkb2VzIG5vdCBtYXR0ZXIgZm9yIHRoaXMgc3RhcnR1cC4iLCJleHBpcmVzQXQiOjE3OTg1NDQ2NDkxMzJ9.GzlhgueAgdoz5D3OKu_6-iXqTDsA6vtvZ0BY0l084Uc",
+    "verifierId": "m-8",
+    "verificationDate": "2026-12-29T11:15:30.552Z",
+    "rejectionReason": null,
+    "submittedAt": "2026-12-29T11:15:11.083+00:00",
+    "createdAt": "2026-12-29T11:14:55.417+00:00",
+    "updatedAt": "2026-12-29T11:15:30.553Z"
+  }
+]

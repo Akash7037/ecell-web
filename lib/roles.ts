@@ -95,6 +95,7 @@ export type RlAdminTabId =
   | 'events'
   | 'suggestions'
   | 'blogs'
+  | 'blog-verify'
   | 'content-verify'
   | 'doc-verify'
   | 'cer-ver'
@@ -109,6 +110,7 @@ export const RL_ADMIN_TABS: {
   { id: 'events', label: 'Events' },
   { id: 'suggestions', label: 'Suggestions' },
   { id: 'blogs', label: 'Blogs' },
+  { id: 'blog-verify', label: 'Blog Verification' },
   { id: 'content-verify', label: 'Content Verify' },
   { id: 'doc-verify', label: 'Doc Folders' },
   { id: 'cer-ver', label: 'cer-ver' },
@@ -116,6 +118,23 @@ export const RL_ADMIN_TABS: {
   { id: 'subscribers', label: 'Subscribers' },
   { id: 'settings', label: 'Settings' },
 ];
+
+export function canVerifyBlogRoles(tags: string[] = []): boolean {
+  return (
+    tags.includes('super_admin') ||
+    tags.includes('content_verifier') ||
+    tags.includes('event_manager') ||
+    tags.includes('document_verifier')
+  );
+}
+
+export function canCreateBlogRoles(tags: string[] = []): boolean {
+  return (
+    tags.includes('super_admin') ||
+    tags.includes('blog_creator') ||
+    tags.includes('content_verifier')
+  );
+}
 
 export function getAllowedTabsForRoles(
   tags: string[] = []
@@ -129,6 +148,7 @@ export function getAllowedTabsForRoles(
   if (tags.includes('event_manager')) {
     allowed.add('events');
     allowed.add('suggestions');
+    allowed.add('blog-verify');
   }
 
   if (tags.includes('people_representative')) {
@@ -143,10 +163,12 @@ export function getAllowedTabsForRoles(
     allowed.add('content-verify');
     allowed.add('blogs');
     allowed.add('events');
+    allowed.add('blog-verify');
   }
 
   if (tags.includes('document_verifier')) {
     allowed.add('doc-verify');
+    allowed.add('blog-verify');
   }
 
   return RL_ADMIN_TABS
